@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: sentinel
+    runtime: python
+    plan: free
+    buildCommand: "echo skip"
+    startCommand: "python3 app.py"
+    envVars:
+      - key: SENTINEL_LAB_ONLY
+        value: "1"
+      - key: SENTINEL_PIN
+        sync: false
