@@ -31,3 +31,21 @@
 - كل أمر لازم توكن موقّع (HMAC-SHA256) جواه: معرّف الورقة، اسم المنشأة، رقم ورقة التفويض، النطاق، أنواع الفحص، تاريخ الانتهاء.
 - السيرفر بيرفض: بدون توكن / توكن متلاعب فيه / ورقة مش مسجّلة / ملغية / منتهية / نوع فحص مش داخل الورقة / هدف بره النطاق / هدف حقيقي في وضع المختبر.
 - أمر التحقق الواحد (من صفحة الورقة) بيتنفّذ في تيرامكس قبل أي أداة.
+
+## ٥) PythonAnywhere (من غير كارت خالص)
+ملاحظة: PythonAnywhere مجاني بالكامل من غير كارت، وبيشغّل تطبيق WSGI واحد. الملف `wsgi.py` في المستودع بيغلّف نفس `app.py` من غير أي منطق زيادة.
+1. اعمل حساب مجاني على pythonanywhere.com.
+2. Web → Add a new web app → Manual configuration → Python 3.10.
+3. Files → ارفع `app.py` و `wsgi.py` في مجلد المشروع (`/home/<user>/sentinel`).
+4. Web → WSGI configuration file → امسح اللي فيه وحط:
+```python
+import os, sys
+sys.path.insert(0, "/home/<user>/sentinel")
+os.environ["SENTINEL_PIN"] = "<كلمة الدخول>"
+os.environ["SENTINEL_LAB_ONLY"] = "1"
+os.environ["SENTINEL_DATA"] = "/tmp/sentinel-data"
+from wsgi import application
+```
+5. Reload → اللينك: `https://<user>.pythonanywhere.com`
+- حدود الخطة المجانية: تطبيق واحد، ١٠٠ ثانية CPU في اليوم، ٥١٢ ميجا تخزين، والاتصال الخارجي محدود (اللوحة مش محتاجة اتصال خارجي). التطبيق المجاني محتاج تجديد شهري بضغطة من لوحة التحكم.
+- البيانات في `/tmp` بتتمسح مع إعادة تشغيل السيرفر عندهم — نفس مبدأ الخصوصية.
